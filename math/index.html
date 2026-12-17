@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小鎮電玩店 — 數學題目練習 (math)</title>
+  <style>
+    /* 整體版面重設與深色電玩風背景 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, #281447, #111424 70%);
+      color: #f8f9ff;
+    }
+
+    /* 主卡片容器 */
+    .math-card {
+      width: 100%;
+      max-width: 540px;
+      background: rgba(24, 29, 52, 0.94);
+      border: 2px solid rgba(255, 110, 200, 0.55);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 頂部標題與進度列 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 92, 184, 0.2);
+      border: 1px solid #ff7be5;
+      color: #ff9ce8;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .status-group {
+      display: flex;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #9be7ff;
+    }
+
+    /* 題目顯示區 */
+    .question-box {
+      background: rgba(12, 15, 29, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 26px 18px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .question-label {
+      font-size: 14px;
+      color: #b7c0e0;
+      margin-bottom: 10px;
+    }
+
+    .question-expr {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #ffffff;
+    }
+
+    /* 作答輸入列 */
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    #answer-input {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 2px solid rgba(155, 231, 255, 0.45);
+      background: #0e1222;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    #answer-input:focus {
+      border-color: #ff7be5;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    #btn-submit {
+      padding: 0 22px;
+      background: linear-gradient(135deg, #ff4fd8, #9d4edd);
+      color: #ffffff;
+      font-size: 16px;
+    }
+
+    /* 觸控／滑鼠快速數字鍵盤（方便手機與滑鼠作答） */
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .num-btn {
+      padding: 12px 0;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .num-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* 回饋訊息與底部按鈕 */
+    #feedback {
+      min-height: 28px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .ok {
+      color: #5ef2a1;
+    }
+
+    .err {
+      color: #ff758f;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    #btn-restart {
+      flex: 1;
+      padding: 11px 16px;
+      background: rgba(155, 231, 255, 0.16);
+      color: #9be7ff;
+      border: 1px solid rgba(155, 231, 255, 0.35);
+      font-size: 15px;
+    }
+
+    /* 結算畫面區塊 */
+    #result-box {
+      display: none;
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    #result-box.active {
+      display: block;
+    }
+
+    #result-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ff8de4;
+      margin-bottom: 10px;
+    }
+
+    #result-score {
+      font-size: 20px;
+      margin-bottom: 20px;
+      color: #e2e8ff;
+    }
+  </style>
+</head>
+<body>
+  <main class="math-card">
+    <div class="header">
+      <span class="badge">MATH 關卡測驗</span>
+      <div class="status-group">
+        <span id="q-progress">第 1 / 5 題</span>
+        <span id="score-display">得分：0</span>
+      </div>
+    </div>
+
+    <!-- 測驗進行區 -->
+    <section id="quiz-box">
+      <div class="question-box">
+        <div class="question-label">請算出正確答案</div>
+        <div id="question-expr" class="question-expr">12 + 8 = ?</div>
+      </div>
+
+      <div class="input-row">
+        <input
+          id="answer-input"
+          type="number"
+          inputmode="numeric"
+          placeholder="輸入答案"
+          autocomplete="off"
+        />
+        <button id="btn-submit" type="button">送出</button>
+      </div>
+
+      <!-- 數字小鍵盤，方便手機或滑鼠點擊 -->
+      <div class="numpad" aria-label="數字鍵盤">
+        <button class="num-btn" type="button" data-num="7">7</button>
+        <button class="num-btn" type="button" data-num="8">8</button>
+        <button class="num-btn" type="button" data-num="9">9</button>
+        <button class="num-btn" type="button" data-num="4">4</button>
+        <button class="num-btn" type="button" data-num="5">5</button>
+        <button class="num-btn" type="button" data-num="6">6</button>
+        <button class="num-btn" type="button" data-num="1">1</button>
+        <button class="num-btn" type="button" data-num="2">2</button>
+        <button class="num-btn" type="button" data-num="3">3</button>
+        <button class="num-btn" type="button" data-num="clear">清除</button>
+        <button class="num-btn" type="button" data-num="0">0</button>
+        <button class="num-btn" type="button" data-num="back">←</button>
+      </div>
+    </section>
+
+    <!-- 結算畫面區 -->
+    <section id="result-box">
+      <div id="result-title">測驗完成！</div>
+      <div id="result-score">你的得分是 0 / 5</div>
+    </section>
+
+    <div id="feedback"></div>
+
+    <div class="footer-actions">
+      <button id="btn-restart" type="button">重新出題</button>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================
+    // 1. 題庫產生器（加減乘除基礎算式，確保答案為正整數）
+    // =========================================================
+    const TOTAL_QUESTIONS = 5;
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let locked = false;
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateQuestions(count) {
+      const list = [];
+      const ops = ["+", "-", "×"];
+
+      for (let i = 0; i < count; i++) {
+        const op = ops[i % ops.length === 2 && randInt(0, 1) === 0 ? randInt(0, 2) : ops.indexOf(ops[randInt(0, 2)])];
+        let a = 0;
+        let b = 0;
+        let ans = 0;
+
+        if (op === "+") {
+          a = randInt(5, 35);
+          b = randInt(4, 25);
+          ans = a + b;
+        } else if (op === "-") {
+          a = randInt(15, 45);
+          b = randInt(3, a - 1);
+          ans = a - b;
+        } else {
+          // 乘法控制在九九乘法範圍內，大一／新手好算又不容易太大
+          a = randInt(2, 9);
+          b = randInt(2, 9);
+          ans = a * b;
+        }
+
+        list.push({ text: `${a} ${op} ${b} = ?`, answer: ans });
+      }
+      return list;
+    }
+
+    // =========================================================
+    // 2. 畫面更新與作答邏輯
+    // =========================================================
+    const qProgressEl = document.getElementById("q-progress");
+    const scoreDisplayEl = document.getElementById("score-display");
+    const questionExprEl = document.getElementById("question-expr");
+    const answerInputEl = document.getElementById("answer-input");
+    const feedbackEl = document.getElementById("feedback");
+    const quizBoxEl = document.getElementById("quiz-box");
+    const resultBoxEl = document.getElementById("result-box");
+    const resultScoreEl = document.getElementById("result-score");
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      qProgressEl.textContent = `第 ${currentIndex + 1} / ${TOTAL_QUESTIONS} 題`;
+      scoreDisplayEl.textContent = `得分：${score}`;
+      questionExprEl.textContent = q.text;
+      answerInputEl.value = "";
+      feedbackEl.textContent = "";
+      feedbackEl.className = "";
+      locked = false;
+      answerInputEl.focus();
+    }
+
+    function showResult() {
+      quizBoxEl.style.display = "none";
+      resultBoxEl.classList.add("active");
+      resultScoreEl.textContent = `你的得分是 ${score} / ${TOTAL_QUESTIONS}`;
+      feedbackEl.textContent = score >= 3 ? "太棒了，計算很穩！" : "再練一次，會越來越快！";
+      feedbackEl.className = score >= 3 ? "ok" : "err";
+    }
+
+    function submitAnswer() {
+      if (locked) return;
+      const raw = answerInputEl.value.trim();
+      if (raw === "") {
+        feedbackEl.textContent = "請先輸入數字再送出喔！";
+        feedbackEl.className = "err";
+        return;
+      }
+
+      locked = true;
+      const userVal = Number(raw);
+      const correctVal = questions[currentIndex].answer;
+
+      if (userVal === correctVal) {
+        score += 1;
+        scoreDisplayEl.textContent = `得分：${score}`;
+        feedbackEl.textContent = "答對了！＋1 分";
+        feedbackEl.className = "ok";
+      } else {
+        feedbackEl.textContent = `答錯囉，正確答案是 ${correctVal}`;
+        feedbackEl.className = "err";
+      }
+
+      setTimeout(() => {
+        currentIndex += 1;
+        if (currentIndex < TOTAL_QUESTIONS) {
+          renderQuestion();
+        } else {
+          showResult();
+        }
+      }, 850);
+    }
+
+    function resetQuiz() {
+      questions = generateQuestions(TOTAL_QUESTIONS);
+      currentIndex = 0;
+      score = 0;
+      locked = false;
+      resultBoxEl.classList.remove("active");
+      quizBoxEl.style.display = "block";
+      renderQuestion();
+    }
+
+    // =========================================================
+    // 3. 事件綁定（送出按鈕、Enter 鍵、數字小鍵盤、重新出題）
+    // =========================================================
+    document.getElementById("btn-submit").addEventListener("click", submitAnswer);
+    document.getElementById("btn-restart").addEventListener("click", resetQuiz);
+
+    answerInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitAnswer();
+      }
+    });
+
+    document.querySelectorAll(".num-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (locked) return;
+        const action = btn.dataset.num;
+        if (action === "clear") {
+          answerInputEl.value = "";
+        } else if (action === "back") {
+          answerInputEl.value = answerInputEl.value.slice(0, -1);
+        } else {
+          answerInputEl.value += action;
+        }
+        answerInputEl.focus();
+      });
+    });
+
+    // 初始化第一份題目
+    resetQuiz();
+  </script>
+</body>
+</html>
